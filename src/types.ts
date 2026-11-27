@@ -28,6 +28,12 @@ export type MapGrid = {
   size: number
 }
 
+export type MapInfoImage = {
+  id: string
+  title: string
+  src: string
+}
+
 export type MapCatalog = {
   gameId: string
   mapId: string
@@ -41,6 +47,8 @@ export type MapCatalog = {
     center: [number, number]
     bounds: [number, number, number, number]
   }
+  /** Optional reference images opened from map buttons (e.g. animal level chart). */
+  infoImages?: MapInfoImage[]
   groups: CatalogGroup[]
   locations: CatalogLocation[]
 }

@@ -2,12 +2,21 @@ import { useEffect, useMemo, useState } from 'react'
 import { findGame, games } from './catalog/registry'
 import { Home } from './home/Home'
 import { Worlds } from './home/Worlds'
+import { InfoImageModal } from './map/InfoImageModal'
 import { MapCanvas } from './map/MapCanvas'
 import { useRoute } from './route'
 import { Sidebar } from './sidebar/Sidebar'
 import { useUserData, type UserDataApi } from './state/userData'
 import { isDeepOreId } from './catalog/ores'
-import { coerceMapUser, isBaseProfile, type GameCatalog, type MapCatalog, type Selection, type UserMarker } from './types'
+import {
+  coerceMapUser,
+  isBaseProfile,
+  type GameCatalog,
+  type MapCatalog,
+  type MapInfoImage,
+  type Selection,
+  type UserMarker,
+} from './types'
 
 export function App() {
   const { path, navigate } = useRoute()
@@ -101,6 +110,8 @@ function GameMap(props: {
   const [oreFilter, setOreFilter] = useState<string[]>([])
   const [selection, setSelection] = useState<Selection | null>(null)
   const [placing, setPlacing] = useState(false)
+  const [infoImage, setInfoImage] = useState<MapInfoImage | null>(null)
+  const infoImages = mapCatalog.infoImages ?? []
 
   const categoryById = useMemo(() => {
     const categories = new Map<string, { title: string; icon: string }>()
@@ -158,6 +169,7 @@ function GameMap(props: {
     setOreFilter([])
     setSelection(null)
     setPlacing(false)
+    setInfoImage(null)
   }, [mapCatalog.mapId, data?.activeProfileId])
 
   const disabled = !data
@@ -186,6 +198,10 @@ function GameMap(props: {
         target instanceof HTMLSelectElement ||
         target?.isContentEditable
       if (event.key === 'Escape') {
+        if (infoImage) {
+          setInfoImage(null)
+          return
+        }
         setPlacing(false)
         setSelection((current) => (current?.kind === 'draft' ? null : current))
         return
@@ -199,7 +215,7 @@ function GameMap(props: {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [editsLocked])
+  }, [editsLocked, infoImage])
 
   function toggleFound(locationId: string) {
     if (editsLocked) return
@@ -389,20 +405,28 @@ function GameMap(props: {
           }}
           onCancel={() => setSelection(null)}
         />
-        <button
-          type="button"
-          className={placing ? 'place-button active' : 'place-button'}
-          disabled={editsLocked}
-          title={onBase ? 'Create a profile to place markers' : 'Shortcut: M'}
-          onClick={() => {
-            if (editsLocked) return
-            setPlacing((current) => !current)
-            setSelection((current) => (current?.kind === 'draft' ? null : current))
-          }}
-        >
-          {placing ? 'Cancel place (Esc)' : 'Place marker (M)'}
-        </button>
-        {placing ? <p className="place-hint">Cursor is a pin — click the map to drop, then pick type and comment.</p> : null}
+        <div className="map-actions">
+          {infoImages.map((image) => (
+            <button key={image.id} type="button" className="map-action-button" onClick={() => setInfoImage(image)}>
+              {image.title}
+            </button>
+          ))}
+          <button
+            type="button"
+            className={placing ? 'place-button active' : 'place-button'}
+            disabled={editsLocked}
+            title={onBase ? 'Create a profile to place markers' : 'Shortcut: M'}
+            onClick={() => {
+              if (editsLocked) return
+              setPlacing((current) => !current)
+              setSelection((current) => (current?.kind === 'draft' ? null : current))
+            }}
+          >
+            {placing ? 'Cancel place (Esc)' : 'Place marker (M)'}
+          </button>
+          {placing ? <p className="place-hint">Cursor is a pin — click the map to drop, then pick type and comment.</p> : null}
+        </div>
+        {infoImage ? <InfoImageModal key={infoImage.id} image={infoImage} onClose={() => setInfoImage(null)} /> : null}
       </div>
     </div>
   )

@@ -18,6 +18,13 @@
       1.4
     ]
   },
+  "infoImages": [
+    {
+      "id": "animal-levels",
+      "title": "Area animal levels",
+      "src": "/tiles/icarus/olympus/animal-levels/icarus-olympus-area-animal-levels.webp"
+    }
+  ],
   "groups": [
     {
       "id": "1020",
